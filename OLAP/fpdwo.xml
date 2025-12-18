@@ -1,0 +1,217 @@
+<Schema name="DWOBTM">
+
+  <!-- SHARED DIMENSIONS -->
+
+  <!-- TIME DIMENSION -->
+  <Dimension name="Time">
+    <Hierarchy hasAll="true" primaryKey="TimeKey">
+      <Table name="dimtime"/>
+
+      <Level name="Year"
+             column="Year"
+             type="Numeric"
+             uniqueMembers="true"/>
+
+      <Level name="Month"
+             column="MonthName"
+             uniqueMembers="false"/>
+
+      <Level name="Day"
+             column="Day"
+             type="Numeric"
+             uniqueMembers="false"/>
+    </Hierarchy>
+  </Dimension>
+
+  <!-- SHIP METHOD DIMENSION -->
+  <Dimension name="ShipMethod">
+    <Hierarchy hasAll="true" primaryKey="ShipMethodKey">
+      <Table name="dimshipmethod"/>
+      <Level name="ShipMethod"
+             column="ShipMethodName"
+             uniqueMembers="false"/>
+    </Hierarchy>
+  </Dimension>
+
+  <!-- SALES CUBE -->
+  <Cube name="SalesCube" defaultMeasure="Total Sales">
+    <Table name="factsales"/>
+
+    <!-- SHARED TIME DIMENSION -->
+    <DimensionUsage name="Time"
+                    source="Time"
+                    foreignKey="TimeKey"/>
+
+    <!-- DIM PRODUCT (LOCAL) -->
+    <Dimension name="Product" foreignKey="ProductID">
+      <Hierarchy name="Product" hasAll="true" primaryKey="ProductID">
+        <Table name="dimproduct"/>
+
+        <Level name="Category"
+               column="CategoryName"
+               keyColumn="ProductCategoryID"
+               uniqueMembers="true"/>
+
+        <Level name="Subcategory"
+               column="SubcategoryName"
+               keyColumn="ProductSubcategoryID"
+               uniqueMembers="true"/>
+
+        <Level name="Product"
+               column="ProductName"
+               keyColumn="ProductID"
+               uniqueMembers="true"/>
+      </Hierarchy>
+    </Dimension>
+
+    <!-- DIM STORE CUSTOMER -->
+    <Dimension name="Store" foreignKey="CustomerID">
+      <Hierarchy hasAll="true" primaryKey="CustomerKey">
+        <Table name="dimstorecustomer"/>
+        <Level name="Store"
+               column="StoreName"
+               uniqueMembers="false"/>
+      </Hierarchy>
+    </Dimension>
+
+    <!-- DIM TERRITORY -->
+    <Dimension name="Territory" foreignKey="TerritoryID">
+      <Hierarchy hasAll="true" primaryKey="TerritoryKey">
+        <Table name="dimterritory"/>
+
+        <Level name="Group"
+               column="TerritoryGroup"
+               uniqueMembers="false"/>
+
+        <Level name="Territory"
+               column="TerritoryName"
+               uniqueMembers="false"/>
+      </Hierarchy>
+    </Dimension>
+
+    <!-- SHARED SHIPMETHOD DIMENSION -->
+    <DimensionUsage name="ShipMethod"
+                    source="ShipMethod"
+                    foreignKey="ShipMethodID"/>
+
+    <!-- MEASURES -->
+    <Measure name="Total Sales"
+             column="TotalDue"
+             aggregator="sum"
+             formatString="#,##0.00"/>
+
+    <Measure name="Total Orders"
+             column="OrderID"
+             aggregator="distinct-count"/>
+
+    <Measure name="Total Quantity"
+             column="OrderQty"
+             aggregator="sum"/>
+
+    <Measure name="Avg Delivery Days"
+             column="DeliveryDays"
+             aggregator="avg"/>
+
+    <Measure name="Total Customers"
+             column="CustomerID"
+             aggregator="distinct-count"/>
+
+    <Measure name="Total Shipments"
+             column="SalesKey"
+             aggregator="count"
+             formatString="#,##0"/>
+
+    <Measure name="Rata-rata Biaya Pengiriman"
+           column="Freight"
+           aggregator="avg"
+           formatString="#,##0.00"/>
+
+    <!-- CALCULATED MEMBERS -->
+    <CalculatedMember name="Total Products"
+                      dimension="Measures"
+                      formula="
+                        Count(
+                          Descendants(
+                            [Product].CurrentMember,
+                            [Product].[Product],
+                            LEAVES
+                          )
+                        )
+                      "
+                      formatString="#,##0"/>
+
+    <CalculatedMember name="Average Sales per Product"
+                      dimension="Measures"
+                      formula="
+                        Iif(
+                          Count([Product].[Product].Members) = 0,
+                          NULL,
+                          [Measures].[Total Sales] / Count([Product].[Product].Members)
+                        )
+                      "
+                      formatString="#,##0.00"/>
+
+    <CalculatedMember name="Average Orders per Product"
+                      dimension="Measures"
+                      formula="
+                        Iif(
+                          Count([Product].[Product].Members) = 0,
+                          NULL,
+                          [Measures].[Total Orders] / Count([Product].[Product].Members)
+                        )
+                      "
+                      formatString="#,##0.00"/>
+
+  </Cube>
+
+  <!-- SHIPPING PERFORMANCE CUBE -->
+  <Cube name="ShippingPerformanceCube" defaultMeasure="Total Sales">
+    <Table name="factsales"/>
+
+    <!-- SHARED DIMENSIONS -->
+    <DimensionUsage name="Time"
+                    source="Time"
+                    foreignKey="TimeKey"/>
+
+    <DimensionUsage name="ShipMethod"
+                    source="ShipMethod"
+                    foreignKey="ShipMethodID"/>
+
+    <!-- MEASURES -->
+    <Measure name="Total Delivery Days"
+             column="DeliveryDays"
+             aggregator="sum"
+             formatString="#,##0"/>
+
+    <Measure name="Average Delivery Days"
+             column="DeliveryDays"
+             aggregator="avg"
+             formatString="#,##0.00"/>
+
+    <Measure name="Total Sales"
+             column="TotalDue"
+             aggregator="sum"
+             formatString="#,##0.00"/>
+
+    <Measure name="Total Orders"
+             column="OrderID"
+             aggregator="distinct-count"/>
+
+    <Measure name="Rata-rata Biaya Pengiriman"
+             column="Freight"
+             aggregator="avg"
+             formatString="#,##0.00"/>
+
+     <Measure name="Total Biaya Pengiriman"
+             column="Freight"
+             aggregator="sum"
+             formatString="#,##0.00"/>
+
+    <Measure name="Jumlah Transaksi Pengiriman"
+             column="Freight"
+             aggregator="count"
+             formatString="#,##0"/>
+
+  </Cube>
+
+</Schema>
