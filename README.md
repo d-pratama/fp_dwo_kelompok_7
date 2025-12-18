@@ -8,7 +8,7 @@ Alya Zahirah Riyadi (22082010237)\
 \
 Nama Anggota :\
 Rayhan Nashrullah Viddyartha (22082010238)\
-Dika Maulana Putra Pratama (22082010241)\
+Dika Maulana Putra Pratama (22082010241)
 
 Langkah-langkah yang dibutuhkan untuk menjalankan app dengan baik :
 
